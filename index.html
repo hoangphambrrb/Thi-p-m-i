@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thiệp Mời Chụp Ảnh Kỷ Yếu - Lớp 12A4 (2427)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Dancing+Script:wght@600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <!-- Canvas Confetti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        /* Custom Fonts & Theme Variables */
+        :root {
+            --color-cream: #FAF6F0;
+            --color-navy: #1B2A4A;
+            --color-gold: #C5A059;
+            --color-gold-light: #DFC389;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--color-cream);
+            color: var(--color-navy);
+            overflow-x: hidden;
+        }
+
+        .font-serif-title {
+            font-family: 'Cormorant Garamond', serif;
+        }
+
+        .font-script {
+            font-family: 'Dancing Script', cursive;
+        }
+
+        /* Background Pattern */
+        .bg-paper-pattern {
+            background-color: #FAF6F0;
+            background-image: radial-gradient(#C5A059 0.5px, transparent 0.5px), radial-gradient(#C5A059 0.5px, #FAF6F0 0.5px);
+            background-size: 28px 28px;
+            background-position: 0 0, 14px 14px;
+            background-attachment: fixed;
+        }
+
+        /* Envelope Styles & Animations */
+        #envelope-screen {
+            position: fixed;
+            inset: 0;
+            z-index: 50;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #1B2A4A 0%, #243861 50%, #15213B 100%);
+            transition: opacity 0.8s ease, visibility 0.8s ease;
+        }
+
+        #envelope-screen.hidden-screen {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .envelope-wrapper {
+            position: relative;
+            width: 300px;
+            height: 200px;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+
+        @media (min-width: 640px) {
+            .envelope-wrapper {
+                width: 360px;
+                height: 240px;
+            }
+        }
+
+        .envelope-wrapper:hover {
+            transform: translateY(-6px);
+        }
+
+        .envelope-back {
+            position: absolute;
+            inset: 0;
+            background-color: #E8DEC8;
+            border-radius: 8px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
+        }
+
+        .envelope-letter {
+            position: absolute;
+            left: 14px;
+            right: 14px;
+            bottom: 14px;
+            height: 85%;
+            background-color: #FFFFFF;
+            border-radius: 6px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+            transition: transform 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 2;
+            border: 1px solid #E5D5B5;
+        }
+
+        .envelope-wrapper.open .envelope-letter {
+            transform: translateY(-90px);
+        }
+
+        .envelope-front {
+            position: absolute;
+            inset: 0;
+            z-index: 3;
+            pointer-events: none;
+            overflow: hidden;
+            border-radius: 8px;
+        }
+
+        .envelope-front::before {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 0;
+            border-left: 180px solid #F3EBDC;
+            border-right: 180px solid #F3EBDC;
+            border-top: 120px solid transparent;
+            border-bottom: 120px solid #EDE2CD;
+        }
+
+        .envelope-flap {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 0;
+            border-left: 150px solid transparent;
+            border-right: 150px solid transparent;
+            border-top: 115px solid #DFD2B8;
+            transform-origin: top center;
+            transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1), z-index 0.6s;
+            z-index: 4;
+            filter: drop-shadow(0 4px 6px rgba(0,0,0,0.1));
+        }
+
+        @media (min-width: 640px) {
+            .envelope-flap {
+                border-left: 180px solid transparent;
+                border-right: 180px solid transparent;
+                border-top: 135px solid #DFD2B8;
+            }
+        }
+
+        .envelope-wrapper.open .envelope-flap {
+            transform: rotateX(180deg);
+            z-index: 1;
+        }
+
+        .wax-seal {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -35%);
+            width: 54px;
+            height: 54px;
+            background: radial-gradient(circle at 30% 30%, #D9B66E, #A67F38);
+            border-radius: 50%;
+            z-index: 5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #FFF;
+            font-weight: 700;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3), inset 0 2px 4px rgba(255,255,255,0.4);
+            border: 2px solid #F0D9A3;
+            transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+
+        .envelope-wrapper.open .wax-seal {
+            opacity: 0;
+            transform: translate(-50%, -35%) scale(0.5);
+        }
+
+        /* Floating Petals Canvas */
+        #petals-canvas {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* Card Decorative Border */
+        .gold-frame {
+            border: 1px solid rgba(197, 160, 89, 0.5);
+            position: relative;
+        }
+        .gold-frame::after {
+            content: '';
+            position: absolute;
+            inset: 8px;
+            border: 1px solid rgba(197, 160, 89, 0.3);
+            border-radius: 0.75rem;
+            pointer-events: none;
+        }
+
+        /* Reveal Animation */
+        .reveal-card {
+            opacity: 0;
+            transform: translateY(24px);
+            transition: all 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .reveal-card.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Shimmer Button */
+        .btn-gold {
+            background: linear-gradient(135deg, #C5A059 0%, #DFC389 50%, #B38D44 100%);
+            background-size: 200% auto;
+            transition: all 0.4s ease;
+        }
+        .btn-gold:hover {
+            background-position: right center;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px -5px rgba(197, 160, 89, 0.5);
+        }
+    </style>
+</head>
+<body class="bg-paper-pattern min-h-screen antialiased selection:bg-[#C5A059]/30 selection:text-[#1B2A4A]">
+
+    <!-- Canvas for gentle falling petals/confetti -->
+    <canvas id="petals-canvas"></canvas>
+
+    <!-- 1. ENVELOPE OPENING SCREEN -->
+    <div id="envelope-screen">
+        <div class="text-center mb-10 px-4">
+            <p class="text-[#DFC389] tracking-[0.25em] uppercase text-xs sm:text-sm mb-2">Kỷ Yếu Niên Khóa 2024 - 2027</p>
+            <h1 class="font-script text-4xl sm:text-5xl text-white">Bạn có một lời mời</h1>
+        </div>
+
+        <div class="envelope-wrapper" id="envelope" onclick="openInvitation()">
+            <div class="envelope-back"></div>
+            <div class="envelope-letter">
+                <span class="text-[10px] tracking-[0.2em] uppercase text-[#C5A059] font-semibold">Thiệp Mời Kỷ Yếu</span>
+                <p class="font-serif-title text-xl font-bold text-[#1B2A4A] mt-1">12A4 - 2427</p>
+                <p class="text-xs text-slate-500 mt-1">Kính gửi Tâm Sech</p>
+            </div>
+            <div class="envelope-front"></div>
+            <div class="envelope-flap"></div>
+            <div class="wax-seal font-serif-title text-sm tracking-wider">12A4</div>
+        </div>
+
+        <button onclick="openInvitation()" class="mt-12 btn-gold text-[#1B2A4A] font-semibold px-8 py-3.5 rounded-full shadow-lg flex items-center gap-2 text-sm sm:text-base tracking-wide cursor-pointer">
+            <i data-lucide="mail-open" class="w-4 h-4"></i>
+            Mở Thiệp Mời
+        </button>
+        <p class="text-white/60 text-xs mt-4 animate-pulse">Chạm vào phong bì hoặc nút để mở</p>
+    </div>
+
+    <!-- 2. MAIN INVITATION CONTENT -->
+    <main class="relative z-10 min-h-screen flex flex-col items-center justify-center px-4 py-10 sm:py-16">
+        <div id="main-card" class="reveal-card w-full max-w-2xl bg-white/95 backdrop-blur-sm rounded-2xl shadow-2xl gold-frame p-6 sm:p-12 text-center">
+            
+            <!-- Top Emblem -->
+            <div class="flex flex-col items-center mb-6">
+                <div class="w-12 h-12 rounded-full bg-[#1B2A4A] text-[#DFC389] flex items-center justify-center mb-3 shadow-md">
+                    <i data-lucide="graduation-cap" class="w-6 h-6"></i>
+                </div>
+                <span class="text-xs sm:text-sm tracking-[0.28em] uppercase text-[#C5A059] font-semibold">
+                    Thiệp Mời Chụp Ảnh Kỷ Yếu
+                </span>
+                <div class="w-16 h-[1px] bg-[#C5A059]/60 mt-3"></div>
+            </div>
+
+            <!-- Main Title & Class -->
+            <h1 class="font-script text-4xl sm:text-6xl text-[#1B2A4A] leading-tight mb-2">
+                Lời Mời Kỷ Yếu
+            </h1>
+            <div class="inline-block bg-[#1B2A4A] text-[#DFC389] px-5 py-1.5 rounded-full text-sm sm:text-base font-medium tracking-widest mt-2 mb-8 shadow-sm">
+                LỚP 12A4 - 2427
+            </div>
+
+            <!-- Recipient Box -->
+            <div class="bg-[#FAF6F0] border border-[#C5A059]/30 rounded-xl p-5 sm:p-6 mb-8">
+                <p class="text-xs uppercase tracking-[0.2em] text-slate-500 mb-1">Trân trọng kính gửi</p>
+                <p class="font-serif-title text-3xl sm:text-4xl font-bold text-[#1B2A4A]">
+                    Tâm Sech
+                </p>
+                <p class="text-sm text-slate-600 mt-3 leading-relaxed max-w-md mx-auto">
+                    Thanh xuân cấp 3 sắp khép lại, Minh Hoàng rất mong được cùng bạn lưu giữ lại những khoảnh khắc đẹp và đáng nhớ nhất của tuổi học trò.
+                </p>
+            </div>
+
+            <!-- Event Details Grid -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8 text-left">
+                <!-- Date & Time -->
+                <div class="bg-white border border-[#C5A059]/25 rounded-xl p-4 sm:p-5 flex items-start gap-4 shadow-sm hover:border-[#C5A059]/60 transition-colors">
+                    <div class="w-10 h-10 rounded-lg bg-[#FAF6F0] text-[#C5A059] flex items-center justify-center shrink-0">
+                        <i data-lucide="calendar-heart" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs uppercase tracking-wider text-slate-400 font-medium">Thời điểm & Thời gian</p>
+                        <p class="font-semibold text-[#1B2A4A] text-base sm:text-lg mt-0.5">02 / 02 / 2027</p>
+                        <p class="text-sm text-[#C5A059] font-medium">10:00 - 12:00</p>
+                    </div>
+                </div>
+
+                <!-- Location -->
+                <div class="bg-white border border-[#C5A059]/25 rounded-xl p-4 sm:p-5 flex items-start gap-4 shadow-sm hover:border-[#C5A059]/60 transition-colors">
+                    <div class="w-10 h-10 rounded-lg bg-[#FAF6F0] text-[#C5A059] flex items-center justify-center shrink-0">
+                        <i data-lucide="map-pin" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs uppercase tracking-wider text-slate-400 font-medium">Địa điểm</p>
+                        <p class="font-semibold text-[#1B2A4A] text-base sm:text-lg mt-0.5">Trường THPT Nguyễn Huệ</p>
+                        <p class="text-sm text-slate-500">Sân trường & khu vực lớp 12A4</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Countdown Timer -->
+            <div class="mb-9">
+                <p class="text-xs uppercase tracking-[0.2em] text-slate-500 mb-3 font-medium">Đếm ngược đến ngày hẹn</p>
+                <div class="grid grid-cols-4 gap-2 sm:gap-4 max-w-md mx-auto">
+                    <div class="bg-[#1B2A4A] text-white rounded-xl py-3 px-2 shadow-md">
+                        <span id="days" class="font-serif-title text-2xl sm:text-3xl font-bold text-[#DFC389] block leading-none">00</span>
+                        <span class="text-[10px] sm:text-xs uppercase tracking-wider text-white/75 mt-1.5 block">Ngày</span>
+                    </div>
+                    <div class="bg-[#1B2A4A] text-white rounded-xl py-3 px-2 shadow-md">
+                        <span id="hours" class="font-serif-title text-2xl sm:text-3xl font-bold text-[#DFC389] block leading-none">00</span>
+                        <span class="text-[10px] sm:text-xs uppercase tracking-wider text-white/75 mt-1.5 block">Giờ</span>
+                    </div>
+                    <div class="bg-[#1B2A4A] text-white rounded-xl py-3 px-2 shadow-md">
+                        <span id="minutes" class="font-serif-title text-2xl sm:text-3xl font-bold text-[#DFC389] block leading-none">00</span>
+                        <span class="text-[10px] sm:text-xs uppercase tracking-wider text-white/75 mt-1.5 block">Phút</span>
+                    </div>
+                    <div class="bg-[#1B2A4A] text-white rounded-xl py-3 px-2 shadow-md">
+                        <span id="seconds" class="font-serif-title text-2xl sm:text-3xl font-bold text-[#DFC389] block leading-none">00</span>
+                        <span class="text-[10px] sm:text-xs uppercase tracking-wider text-white/75 mt-1.5 block">Giây</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RSVP Action Button -->
+            <div class="mb-8">
+                <button id="rsvp-btn" onclick="confirmAttendance()" class="btn-gold text-[#1B2A4A] font-semibold px-8 py-4 rounded-full shadow-lg inline-flex items-center justify-center gap-2.5 text-base cursor-pointer w-full sm:w-auto">
+                    <i data-lucide="heart" class="w-5 h-5 fill-[#1B2A4A]/20"></i>
+                    <span>Xác nhận tham dự</span>
+                </button>
+                <div id="rsvp-message" class="hidden mt-4 p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm sm:text-base font-medium animate-fade-in">
+                    🎉 Cảm ơn Anh Đăng Khoa béo rất nhiều! Hẹn gặp anh lúc 10:00 ngày 2/2/2027 nhé!
+                </div>
+            </div>
+
+            <!-- Divider -->
+            <div class="flex items-center justify-center gap-3 my-6">
+                <div class="h-[1px] w-16 bg-[#C5A059]/40"></div>
+                <i data-lucide="sparkles" class="w-4 h-4 text-[#C5A059]"></i>
+                <div class="h-[1px] w-16 bg-[#C5A059]/40"></div>
+            </div>
+
+            <!-- Sincere Closing Message -->
+            <footer class="pt-1">
+                <p class="font-script text-3xl sm:text-4xl text-[#1B2A4A] leading-snug">
+                    "Minh Hoàng rất mong sự có mặt của bạn"
+                </p>
+                <p class="text-xs text-slate-400 mt-4 tracking-wider uppercase">
+                    Kỷ Yếu 12A4 - 2427 • THPT Nguyễn Huệ
+                </p>
+            </footer>
+        </div>
+    </main>
+
+    <script>
+        // Initialize Lucide icons
+        lucide.createIcons();
+
+        // 1. Envelope Opening Logic
+        function openInvitation() {
+            const envelope = document.getElementById('envelope');
+            const screen = document.getElementById('envelope-screen');
+            const mainCard = document.getElementById('main-card');
+
+            envelope.classList.add('open');
+
+            setTimeout(() => {
+                screen.classList.add('hidden-screen');
+                mainCard.classList.add('visible');
+                // Small celebratory burst when card opens
+                confetti({
+                    particleCount: 45,
+                    spread: 70,
+                    origin: { y: 0.6 },
+                    colors: ['#C5A059', '#DFC389', '#1B2A4A', '#FAF6F0']
+                });
+            }, 900);
+        }
+
+        // 2. Real-time Countdown Timer to Feb 2, 2027 10:00:00
+        const targetDate = new Date('2027-02-02T10:00:00+07:00').getTime();
+
+        function updateCountdown() {
+            const now = new Date().getTime();
+            const distance = targetDate - now;
+
+            if (distance <= 0) {
+                document.getElementById('days').textContent = '00';
+                document.getElementById('hours').textContent = '00';
+                document.getElementById('minutes').textContent = '00';
+                document.getElementById('seconds').textContent = '00';
+                return;
+            }
+
+            const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+            document.getElementById('days').textContent = String(days).padStart(2, '0');
+            document.getElementById('hours').textContent = String(hours).padStart(2, '0');
+            document.getElementById('minutes').textContent = String(minutes).padStart(2, '0');
+            document.getElementById('seconds').textContent = String(seconds).padStart(2, '0');
+        }
+
+        setInterval(updateCountdown, 1000);
+        updateCountdown();
+
+        // 3. RSVP Button with Confetti
+        function confirmAttendance() {
+            const btn = document.getElementById('rsvp-btn');
+            const msg = document.getElementById('rsvp-message');
+
+            btn.innerHTML = `<i data-lucide="check-circle-2" class="w-5 h-5"></i><span>Đã xác nhận tham dự</span>`;
+            lucide.createIcons();
+            btn.classList.remove('btn-gold');
+            btn.classList.add('bg-[#1B2A4A]', 'text-[#DFC389]');
+            msg.classList.remove('hidden');
+
+            // Big confetti celebration
+            const duration = 2200;
+            const end = Date.now() + duration;
+
+            (function frame() {
+                confetti({
+                    particleCount: 5,
+                    angle: 60,
+                    spread: 55,
+                    origin: { x: 0 },
+                    colors: ['#C5A059', '#DFC389', '#1B2A4A', '#e11d48']
+                });
+                confetti({
+                    particleCount: 5,
+                    angle: 120,
+                    spread: 55,
+                    origin: { x: 1 },
+                    colors: ['#C5A059', '#DFC389', '#1B2A4A', '#e11d48']
+                });
+
+                if (Date.now() < end) {
+                    requestAnimationFrame(frame);
+                }
+            }());
+        }
+
+        // 4. Gentle Falling Petals / Gold Particles Animation
+        const canvas = document.getElementById('petals-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        class Petal {
+            constructor() {
+                this.reset();
+            }
+            reset() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * -canvas.height;
+                this.size = Math.random() * 5 + 3;
+                this.speedY = Math.random() * 0.8 + 0.4;
+                this.speedX = Math.random() * 0.6 - 0.3;
+                this.rotation = Math.random() * 360;
+                this.rotationSpeed = Math.random() * 1 - 0.5;
+                this.opacity = Math.random() * 0.45 + 0.2;
+                this.color = Math.random() > 0.5 ? '#DFC389' : '#E8D5B7';
+            }
+            update() {
+                this.y += this.speedY;
+                this.x += this.speedX + Math.sin(this.y * 0.01) * 0.2;
+                this.rotation += this.rotationSpeed;
+                if (this.y > canvas.height + 10) {
+                    this.reset();
+                    this.y = -10;
+                }
+            }
+            draw() {
+                ctx.save();
+                ctx.translate(this.x, this.y);
+                ctx.rotate((this.rotation * Math.PI) / 180);
+                ctx.globalAlpha = this.opacity;
+                ctx.fillStyle = this.color;
+                ctx.beginPath();
+                ctx.ellipse(0, 0, this.size, this.size * 0.55, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+        }
+
+        for (let i = 0; i < 28; i++) {
+            const p = new Petal();
+            p.y = Math.random() * canvas.height;
+            particles.push(p);
+        }
+
+        function animatePetals() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(p => {
+                p.update();
+                p.draw();
+            });
+            requestAnimationFrame(animatePetals);
+        }
+        animatePetals();
+    </script>
+</body>
+</html>
